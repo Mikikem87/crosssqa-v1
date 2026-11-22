@@ -8,7 +8,7 @@ Reusable Playwright + TypeScript framework for UI smoke/regression, security bas
 - UI, API, security, and accessibility coverage with Playwright and axe-core
 - Chromium, Firefox, WebKit, mobile, and tablet project configuration
 - Explicitly scoped assertions that distinguish verified behavior from site-specific checks
-- CI type checking, browser setup, helper tests, and Playwright test discovery
+- CI type checking, helper tests, and Playwright test discovery, with an opt-in fixture-app smoke job
 
 ## Test coverage
 
@@ -20,6 +20,21 @@ Reusable Playwright + TypeScript framework for UI smoke/regression, security bas
 | API | Health, JSON collection shape, configured existing/missing detail resources, auth rejection, and configured pagination size/order/metadata |
 
 Some checks need application-specific settings. Tenant isolation requires two separate bearer tokens and tenant-owned resource paths. CRUD mutation tests are separate, each uses its own generated resource, and all are skipped unless the disposable API target is explicitly confirmed. A generic status check alone is not treated as proof of tenant isolation, authorization, or export limits.
+
+## Baseline checks vs. full behavior validation
+
+Baseline checks are reusable, shallow signals: a configured route responds, expected content is present, required headers exist, an axe scan reports configured impact levels, and API responses match basic status/shape expectations. They help catch regressions but do not prove a business or security property by themselves.
+
+Full behavior validation needs app-specific expectations, identities, data, and interactions. Examples include:
+
+- Security headers checked against configured exact values or regular-expression patterns (presence-only is the default).
+- Authentication and authorization tested against protected content and documented denial behavior.
+- Tenant isolation tested with two different tokens and tenant-owned resources.
+- Export limits and pricing rules checked against returned data or resulting totals, not just status codes.
+- Mutating API lifecycles checked with isolated records, read-back, and cleanup.
+- Accessibility interactions tested through configured reduced-motion probes, live-region changes, and dialog focus behavior.
+
+The controlled fixture suite provides both passing and deliberately failing examples for shared UI helpers. Run it locally with `npm run test:fixture-app`; the separate `fixture-smoke` GitHub Actions job is opt-in via the `workflow_dispatch` input `run_fixture_smoke`. The default CI job remains independent of any target application.
 
 ## Architecture
 
@@ -82,7 +97,7 @@ npm run test:juice-shop
 
 The adapter defaults to `http://127.0.0.1:3000`; override it with `JUICE_SHOP_BASE_URL` if your local instance uses another address. This dedicated, read-only spec checks the product catalog UI and product-search API. It does not run the generic `/users` API suite or perform security challenges, login attempts, or data mutations against Juice Shop.
 
-The Playwright configuration runs projects fully in parallel by default. `PROCESS.md` describes a recommended manual triage order; it is not an enforced sequential CI gate. CI installs Chromium and runs isolated helper tests plus discovery; app-dependent suites require a configured target and are not run by default.
+The Playwright configuration runs projects fully in parallel by default. `PROCESS.md` describes a recommended manual triage order; it is not an enforced sequential CI gate. Default CI installs Chromium and runs type checking, isolated helper tests, and test discovery. The optional fixture smoke job runs only against the in-repository controlled app; other app-dependent suites require a configured target and are not run by default.
 
 ### Safe API mutation testing
 

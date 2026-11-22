@@ -1,5 +1,12 @@
 # QA Checklist
 
+## Evidence level
+
+- [ ] Label route/status/shape/header-presence checks as baseline signals; do not treat them alone as proof of authorization, tenant isolation, export limits, or pricing rules.
+- [ ] For full behavior claims, configure expected values, protected content, identities, owned data, and observable outcomes specific to the application.
+- [ ] Use `npm run test:fixture-app` to verify shared helpers against both healthy and intentionally broken local pages.
+- [ ] Treat the optional CI fixture smoke job as fixture validation only, not as a substitute for testing the target application.
+
 ## 1. Pre-run setup
 
 - [ ] Confirm the target app URL is available and reachable.
@@ -42,7 +49,7 @@
 
 ## 4. Security checks
 
-- [ ] Required security headers exist on public pages.
+- [ ] Required security headers exist on public pages; configured value/pattern checks are used when policy correctness is in scope.
 - [ ] CSP, X-Frame-Options, X-Content-Type-Options, and Referrer-Policy are present.
 - [ ] Unauthenticated users cannot access protected pages.
 - [ ] Unauthenticated users cannot access sensitive API routes.

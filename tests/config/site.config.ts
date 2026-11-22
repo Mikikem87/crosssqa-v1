@@ -26,6 +26,12 @@ export type SecurityScenario = {
   expectedStatus: Array<401 | 403>;
 };
 
+export type SecurityHeaderExpectation = {
+  name: string;
+  value?: string;
+  pattern?: string;
+};
+
 export type ApiSuccessStatus = 200 | 201 | 202 | 203 | 204;
 
 export type ApiPaginationConfig = {
@@ -91,7 +97,7 @@ export type SiteAdapter = {
   loginPage: SiteLoginPage;
   protectedPage: ProtectedPage;
   expectedTitleText: string;
-  securityHeaders: string[];
+  securityHeaders: Array<string | SecurityHeaderExpectation>;
   accessibility?: AccessibilityConfig;
   auth: {
     username?: string;

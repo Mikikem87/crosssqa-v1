@@ -3,6 +3,13 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      run_fixture_smoke:
+        description: Run the controlled local fixture-app smoke suite
+        required: true
+        default: false
+        type: boolean
 
 jobs:
   checks:
@@ -18,3 +25,16 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:helpers
       - run: npx playwright test --list
+
+  fixture-smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_fixture_smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:fixture-app

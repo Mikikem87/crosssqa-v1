@@ -1,5 +1,6 @@
 import { expect, Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import type { SecurityHeaderExpectation } from '../config/site.config';
 
 export type RouteResult = {
   url: string;
@@ -286,9 +287,45 @@ export async function assertDialogKeyboardBehavior(
   await expect(opener).toBeFocused();
 }
 
-export function assertSecurityHeaders(headers: Record<string, string>, requiredHeaders: string[]) {
-  const missingHeaders = requiredHeaders.filter((header) => !headers[header.toLowerCase()]);
-  expect(missingHeaders, `Missing security headers: ${missingHeaders.join(', ')}`).toEqual([]);
+export function assertSecurityHeaders(
+  headers: Record<string, string>,
+  requiredHeaders: Array<string | SecurityHeaderExpectation>,
+) {
+  const normalizedHeaders = Object.fromEntries(
+    Object.entries(headers).map(([name, value]) => [name.toLowerCase(), value]),
+  );
+  const failures: string[] = [];
+
+  for (const requirement of requiredHeaders) {
+    const expectation = typeof requirement === 'string'
+      ? { name: requirement }
+      : requirement;
+    const value = normalizedHeaders[expectation.name.toLowerCase()];
+
+    if (!value) {
+      failures.push(`${expectation.name} is missing`);
+      continue;
+    }
+
+    if (expectation.value !== undefined && value !== expectation.value) {
+      failures.push(`${expectation.name} did not equal the expected value`);
+    }
+
+    if (expectation.pattern !== undefined) {
+      let pattern: RegExp;
+      try {
+        pattern = new RegExp(expectation.pattern);
+      } catch {
+        throw new Error(`Invalid pattern configured for security header "${expectation.name}": ${expectation.pattern}`);
+      }
+
+      if (!pattern.test(value)) {
+        failures.push(`${expectation.name} did not match the configured pattern`);
+      }
+    }
+  }
+
+  expect(failures, `Security header validation failed: ${failures.join('; ')}`).toEqual([]);
 }
 
 export async function assertRouteContent(
@@ -296,7 +333,8 @@ export async function assertRouteContent(
   route: { path: string; expectedText?: string[]; expectedHeading?: string },
 ) {
   if (route.expectedHeading) {
-    await expect(page.locator('h1, h2')).toContainText(route.expectedHeading, { ignoreCase: true });
+    const heading = page.locator('h1, h2').filter({ hasText: route.expectedHeading }).first();
+    await expect(heading).toBeVisible();
   }
 
   for (const text of route.expectedText ?? []) {

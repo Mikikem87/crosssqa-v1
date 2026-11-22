@@ -33,7 +33,7 @@ The project has four main layers:
   Browser matrix and base runtime configuration.
 
 - `.github/workflows/ci.yml`
-  Continuous integration type-checks TypeScript and verifies Playwright test discovery. It does not execute tests against an application.
+  The required CI job type-checks TypeScript, runs isolated helper tests, and verifies Playwright test discovery. An optional manually triggered job runs the controlled fixture-app suite.
 
 - `tests/config/site.config.ts`  
   Global adapter object with site requirements and environment overrides.
@@ -61,6 +61,9 @@ The project has four main layers:
 
 - `tests/fixtures/testData.ts`  
   Reusable valid and invalid payload builders for API and UI tests.
+
+- `tests/fixtures/fixture-app.ts` and `tests/fixture-app.spec.ts`
+  A local HTTP fixture with healthy and intentionally broken pages used to verify helper pass/fail behavior.
 
 - `tests/smoke.spec.ts`  
   Regression and smoke tests for critical paths.
@@ -204,11 +207,13 @@ These behavior checks are skipped when the relevant site-specific selectors and 
 
 ### `assertSecurityHeaders()`
 Purpose:
-- Validate configured response headers without navigating or reloading the page. Common examples:
+- Validate configured response headers without navigating or reloading the page. String entries check presence only; object entries can require an exact `value`, a regular-expression `pattern`, or both. Common examples:
   - Content-Security-Policy
   - X-Frame-Options
   - X-Content-Type-Options
   - Referrer-Policy
+
+Invalid configured regular expressions fail explicitly. Presence-only checks are a baseline and do not establish that a header's policy is appropriate.
 
 ### `assertNoBrokenRoutes()`
 Purpose:
@@ -405,6 +410,28 @@ The valid create payload uses a unique address per run to avoid collisions betwe
 
 6. Test cross-browser and device layouts
    - Browser coverage catches responsive and browser-specific issues.
+
+---
+
+## Baseline Checks vs. Full Behavior Validation
+
+Baseline checks provide fast, reusable signals, not proof of complete application behavior:
+
+- route availability, console/page errors, expected visible text, and basic form/heading structure
+- presence of configured security headers
+- axe findings at configured impact levels
+- API status, content type, collection shape, and explicitly configured response fields
+
+Full behavior validation requires site-specific contracts, identity/data setup, and behavioral assertions:
+
+- header values or patterns reviewed against the intended security policy
+- protected-content denial and authentication/authorization behavior
+- tenant isolation using two distinct identities and tenant-owned resources
+- export limits and pricing rules verified from response contents or computed outcomes
+- isolated create/update/delete flows with read-back and cleanup
+- accessibility behavior such as reduced-motion style changes, live-region announcements, and dialog focus containment/restoration
+
+The fixture app includes normal and deliberately broken states so helper tests demonstrate both acceptance and detection. Run `npm run test:fixture-app` locally. CI runs this only in the optional `fixture-smoke` job when manually dispatched with `run_fixture_smoke` enabled; the standard job remains target-independent.
 
 ---
 

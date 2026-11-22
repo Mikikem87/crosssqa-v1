@@ -33,6 +33,16 @@ This is the single source of truth for app-specific behavior.
 
 ---
 
+## Baseline evidence and full behavior validation
+
+Use baseline checks to quickly detect broad regressions: route failures, visible content, basic response shape, header presence, and automated accessibility findings. These checks do not prove authorization, tenant isolation, export limits, pricing correctness, or that a security-header value is sufficiently restrictive.
+
+For those stronger claims, define the expected app behavior and test it directly: denial plus protected-content absence, two distinct tenant identities and resources, export response limits, resulting cart totals, or explicit header values/patterns. Mutation checks must use isolated records in a disposable target. The in-repository fixture app validates shared helper pass/fail behavior, but it does not stand in for the target product.
+
+Run the local fixture suite using `npm run test:fixture-app`. Its CI job is optional and manually triggered with `run_fixture_smoke`; the standard CI job does not require an application target.
+
+---
+
 ## 3. Validate the environment
 
 Check that:
