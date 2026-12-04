@@ -1,6 +1,7 @@
 # CrossSQA
 
 [![CI](https://github.com/Mikikem87/crosssqa-v1/actions/workflows/ci.yml/badge.svg)](https://github.com/Mikikem87/crosssqa-v1/actions/workflows/ci.yml)
+![Playwright](https://shields.io) ![License](https://shields.io)
 
 Reusable Playwright + TypeScript framework for UI smoke/regression, security baselines, accessibility, and API contract testing across web applications.
 
