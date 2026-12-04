@@ -60,19 +60,30 @@ Site-specific routes, selectors, API contracts, security scenarios, and expected
 
 Requirements: Node.js 22.12 or later and npm.
 
+### 1. Quick Start (No external app required)
+
+Install dependencies and run the built-in fixture suite locally:
+
 ```bash
 npm ci
+npx playwright install chromium
+npm run test:fixture-app
+```
+
+### 2. Configure a target application
+
+To test against your own application, install the browsers and define your environment variables:
+
+```bash
 npx playwright install
 ```
 
-Set the target application and API in environment variables or update the adapter:
-
 ```text
 BASE_URL=https://your-test-app.example
-API_BASE_URL=https://your-test-app.example/api
+API_BASE_URL=https://your-test-app.example
 ```
 
-Then update `tests/config/site.config.ts` with the app’s actual routes, login selectors, protected path, API resource paths, and expected page content. The default configuration is an example, not a universal app contract.
+Update `tests/config/site.config.ts` with your app's actual routes, selectors, and paths.
 
 ### Run tests
 
